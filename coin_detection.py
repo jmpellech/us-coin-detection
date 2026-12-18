@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import sys
+import os
 
 #image preprocessing parameters
 GAUSSIAN_KERNEL = (5, 5)
@@ -40,6 +41,9 @@ COIN_VALUES = {
 
 #display image function to reduce redundant code
 def display_image(title, image):
+    if os.environ.get("HEADLESS") == "1":
+        return
+
     cv2.imshow(title, image)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
@@ -270,6 +274,16 @@ for a, b, radius, denomination in classified_coins:
 
 #display total monetary value
 cv2.putText(classified_result, "Total: ${:.2f}".format(total_cents / 100), (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+
+#save final classified image
+output_dir = "images/results"
+os.makedirs(output_dir, exist_ok=True)
+
+input_name = os.path.splitext(os.path.basename(sys.argv[1]))[0]
+output_path = os.path.join(output_dir, f"{input_name}_output.png")
+
+cv2.imwrite(output_path, classified_result)
+print(f"Saved output to: {output_path}")
 
 #display final classified image
 display_image("Classified Coins", classified_result)
